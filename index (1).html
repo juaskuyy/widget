@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111317" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Jadwal Persib Bandung 2026/2027 — Widget Resmi</title>
+  <style>
+    :root {
+      --bg: #14161a;
+      --surface: rgba(255, 255, 255, 0.045);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f5f7fa;
+      --muted: rgba(245, 247, 250, 0.65);
+      --dim: rgba(245, 247, 250, 0.45);
+      --gold: #fbbf24;
+      --persib: #3b82f6;
+      --win: #22c55e;
+      --draw: #f59e0b;
+      --loss: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(29, 78, 216, 0.22), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 85% 20%, rgba(194, 65, 12, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    body.compact-only {
+      justify-content: center;
+      padding: 12px;
+      background: var(--bg);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Control Bar */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .seg-btn.active {
+      background: rgba(59, 130, 246, 0.28);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.45);
+    }
+
+    .ctrl-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .pill-btn.active {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    /* Hero Glassmorphic Widget Card */
+    .widget-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .widget-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      padding: 16px 16px 15px;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(16, 118, 162, 0.55) 0%, rgba(14, 52, 82, 0.35) 38%, transparent 72%),
+        radial-gradient(circle at 92% 18%, rgba(210, 88, 30, 0.62) 0%, rgba(145, 50, 26, 0.32) 42%, transparent 74%),
+        radial-gradient(circle at 50% 105%, rgba(22, 48, 74, 0.72) 0%, rgba(18, 22, 30, 0.94) 68%),
+        linear-gradient(125deg, #10324a 0%, #263142 52%, #592d1e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .widget-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(255,255,255,0.09) 0%, transparent 45%, rgba(0,0,0,0.16) 100%);
+      pointer-events: none;
+    }
+
+    .widget-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Clocks Row */
+    .clocks-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+
+    .clocks-row.single {
+      grid-template-columns: 1fr;
+    }
+
+    .clock-box {
+      border-radius: 14px;
+      padding: 9px 12px 10px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .clock-box.jakarta {
+      background: linear-gradient(135deg, rgba(169, 134, 62, 0.62) 0%, rgba(128, 98, 42, 0.48) 100%);
+      border-color: rgba(246, 211, 122, 0.36);
+    }
+
+    .clock-box.makkah {
+      background: linear-gradient(135deg, rgba(132, 92, 108, 0.52) 0%, rgba(92, 64, 76, 0.46) 100%);
+      border-color: rgba(235, 198, 210, 0.28);
+    }
+
+    .clock-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.94);
+      letter-spacing: 0.01em;
+    }
+
+    .clock-icon {
+      width: 14px;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clock-time {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      margin-top: 2px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Match + FX Bottom Row */
+    .widget-bottom {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .logos-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+    }
+
+    .crest-pair {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .crest-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease;
+    }
+
+    .crest-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .crest-slot {
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.42));
+    }
+
+    .crest-slot img,
+    .crest-slot svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .crest-slot.opp {
+      width: 43px;
+      height: 43px;
+    }
+
+    .comp-meta {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    .match-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-left: 2px;
+    }
+
+    .match-vs {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .match-time {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.86);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .countdown-line {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #fde68a;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .countdown-line.live {
+      color: #fca5a5;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .fx-col {
+      text-align: right;
+      font-size: 11px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.9);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .fx-col span.cur {
+      color: rgba(255, 255, 255, 0.68);
+      font-weight: 600;
+      margin-right: 3px;
+    }
+
+    .widget-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.11);
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .widget-venue {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .reset-btn {
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      background: rgba(59, 130, 246, 0.22);
+      color: #dbeafe;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .compact-hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 6px;
+    }
+
+    .compact-hint button {
+      background: none;
+      border: none;
+      color: #93c5fd;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 11px;
+      text-decoration: underline;
+    }
+
+    /* Schedule Panel */
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel.hidden {
+      display: none;
+    }
+
+    /* Tournament Status Strip */
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .status-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 11px;
+    }
+
+    .status-comp {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .status-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 3px;
+    }
+
+    .status-sub {
+      font-size: 10.5px;
+      color: var(--dim);
+      margin-top: 1px;
+    }
+
+    /* Filter Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      border-color: rgba(147, 197, 253, 0.5);
+      color: #fff;
+    }
+
+    .tab-count {
+      font-size: 10.5px;
+      opacity: 0.75;
+      margin-left: 3px;
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 14px 10px 36px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input::placeholder { color: var(--dim); }
+    .search-input:focus { border-color: rgba(96, 165, 250, 0.6); }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    /* Match List */
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .month-header {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-top: 6px;
+      padding: 0 4px;
+    }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 38px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 10px 12px;
+      transition: all 0.18s ease;
+    }
+
+    .match-row.selectable {
+      cursor: pointer;
+    }
+
+    .match-row.selectable:hover {
+      background: var(--surface-hover);
+      border-color: rgba(96, 165, 250, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .match-row.selected {
+      background: rgba(37, 99, 235, 0.18);
+      border-color: rgba(96, 165, 250, 0.65);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25);
+    }
+
+    .row-crest {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+    }
+
+    .row-crest img,
+    .row-crest svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .row-body {
+      min-width: 0;
+    }
+
+    .row-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .badge.liga { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .badge.acl { background: rgba(6, 182, 212, 0.2); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.35); }
+    .badge.acc { background: rgba(249, 115, 22, 0.2); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.35); }
+    .badge.cup { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge.ha { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); }
+    .badge.round { background: transparent; color: var(--dim); padding: 0 2px; font-weight: 600; text-transform: none; }
+
+    .row-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .row-note {
+      font-size: 10px;
+      color: #fcd34d;
+      margin-top: 2px;
+    }
+
+    .row-right {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row-date {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .row-time {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .row-time-ksa {
+      font-size: 9.5px;
+      color: var(--dim);
+      margin-top: 1px;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 9px;
+      color: #fff;
+    }
+
+    .score-pill.W { background: rgba(34, 197, 94, 0.22); border: 1px solid rgba(34, 197, 94, 0.5); color: #86efac; }
+    .score-pill.D { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; }
+    .score-pill.L { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--dim);
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 15px;
+    }
+
+    .footer-note {
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: var(--dim);
+      text-align: center;
+      padding: 6px 8px 0;
+    }
+
+    /* Modal Zoom Logo Resmi */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 14, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(155deg, #0f2544 0%, #151923 58%, #3c1f16 100%);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 26px;
+      padding: 22px 20px 18px;
+      text-align: center;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.72);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      right: 14px;
+      top: 12px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-logo {
+      width: 185px;
+      height: 185px;
+      margin: 6px auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+    }
+
+    .modal-logo img,
+    .modal-logo svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .modal-stars {
+      font-size: 13px;
+      color: #fbbf24;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      margin: 4px 0 8px;
+    }
+
+    .modal-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 380px) {
+      .widget-card { padding: 13px 13px 12px; }
+      .clock-time { font-size: 19px; }
+      .crest-slot { width: 41px; height: 41px; }
+      .crest-slot.opp { width: 38px; height: 38px; }
+      .widget-bottom { gap: 8px; }
+      .fx-col { font-size: 10.2px; }
+      .match-vs { font-size: 12.2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Controls -->
+    <div class="controls" id="controlsBar">
+      <div class="segmented" role="tablist" aria-label="Mode tampilan">
+        <button class="seg-btn" id="btnRingkas" type="button">Ringkas</button>
+        <button class="seg-btn active" id="btnSemua" type="button">Semua Jadwal</button>
+      </div>
+      <div class="ctrl-actions">
+        <button class="pill-btn active" id="btnMakkah" type="button">Jam Makkah</button>
+        <button class="pill-btn" id="btnZoomLogo" type="button">★ Logo Persib</button>
+      </div>
+    </div>
+
+    <!-- Hero Glassmorphic Widget Card -->
+    <div class="widget-wrap">
+      <section class="widget-card" aria-label="Widget Jadwal Persib Bandung">
+        <div class="clocks-row" id="clocksRow">
+          <div class="clock-box jakarta">
+            <div class="clock-label">
+              <span>Jakarta</span>
+              <span class="clock-icon" id="jakartaIcon" aria-hidden="true"></span>
+            </div>
+            <div class="clock-time" id="jakartaTime">--:--</div>
+          </div>
+          <div class="clock-box makkah" id="makkahCard">
+            <div class="clock-label">
+              <span>Makkah</span>
+              <span class="clock-icon" id="makkahIcon" aria-hidden="true"></span>
+            </div>
+            <div class="clock-time" id="makkahTime">--:--</div>
+          </div>
+        </div>
+
+        <div class="widget-bottom">
+          <div class="logos-col">
+            <div class="crest-pair">
+              <button class="crest-btn" id="heroPersibBtn" type="button" title="Perbesar logo resmi Persib Bandung">
+                <div class="crest-slot" id="heroPersibLogo"></div>
+              </button>
+              <div class="crest-slot opp" id="heroOppLogo"></div>
+            </div>
+            <div class="comp-meta" id="heroCompMeta">Super League · Away</div>
+          </div>
+
+          <div class="match-info">
+            <div class="match-vs" id="heroVs">vs Arema FC</div>
+            <div class="match-time" id="heroTime">Min 15:30 WIB</div>
+            <div class="countdown-line" id="heroCountdown">Memuat jadwal...</div>
+          </div>
+
+          <div class="fx-col" title="Kurs referensi per 18 Des 2026 (23:58 UTC)">
+            <div><span class="cur">USD</span>Rp 18.413</div>
+            <div><span class="cur">SAR</span>Rp 4.908</div>
+          </div>
+        </div>
+
+        <div class="widget-subbar" id="widgetSubbar">
+          <span class="widget-venue" id="heroVenue">Stadion Kanjuruhan, Malang</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="reset-btn" id="resetMatchBtn" type="button" style="display:none;">Laga Terdekat</button>
+            <span class="star-pill">5★ PERSIB</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="compact-hint" id="compactHint" style="display:none;">
+        Mode Widget Ringkas · <button id="expandFromCompact" type="button">Tampilkan semua jadwal</button>
+      </div>
+    </div>
+
+    <!-- Expanded Full Schedule Panel -->
+    <main class="panel" id="schedulePanel">
+      <!-- Competition Status Strip -->
+      <section class="status-strip" aria-label="Status Kompetisi Persib 2026/2027">
+        <div class="status-card">
+          <div class="status-comp">
+            <span>BRI Super League</span>
+            <span class="status-dot" style="background:#3b82f6;"></span>
+          </div>
+          <div class="status-val">Peringkat 5 · 25 Poin</div>
+          <div class="status-sub">13 main (8M · 1S · 4K) | +10</div>
+        </div>
+        <div class="status-card">
+          <div class="status-comp">
+            <span>ACL Two (Asia)</span>
+            <span class="status-dot" style="background:#06b6d4;"></span>
+          </div>
+          <div class="status-val">Juara Grup E (18 Poin)</div>
+          <div class="status-sub">16 Besar vs BG Pathum Utd</div>
+        </div>
+        <div class="status-card">
+          <div class="status-comp">
+            <span>ACC Shopee Cup</span>
+            <span class="status-dot" style="background:#f97316;"></span>
+          </div>
+          <div class="status-val">Peringkat 2 · 7 Poin</div>
+          <div class="status-sub">Grup B · 4 main (+5)</div>
+        </div>
+        <div class="status-card">
+          <div class="status-comp">
+            <span>I.League Cup</span>
+            <span class="status-dot" style="background:#10b981;"></span>
+          </div>
+          <div class="status-val">Perempat Final</div>
+          <div class="status-sub">26–27 Jan 2027 (langsung QF)</div>
+        </div>
+      </section>
+
+      <!-- Filter Tabs -->
+      <div class="tabs" id="filterTabs" role="tablist">
+        <button class="tab-btn active" data-tab="upcoming" type="button">Semua Mendatang <span class="tab-count" id="cnt-upcoming"></span></button>
+        <button class="tab-btn" data-tab="liga" type="button">Liga <span class="tab-count" id="cnt-liga"></span></button>
+        <button class="tab-btn" data-tab="asia" type="button">Asia <span class="tab-count" id="cnt-asia"></span></button>
+        <button class="tab-btn" data-tab="cup" type="button">Piala Liga <span class="tab-count" id="cnt-cup"></span></button>
+        <button class="tab-btn" data-tab="hasil" type="button">Hasil <span class="tab-count" id="cnt-hasil"></span></button>
+      </div>
+
+      <!-- Search -->
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M21 21l-4.35-4.35" stroke-linecap="round"></path>
+        </svg>
+        <input class="search-input" id="searchInput" type="search" placeholder="Cari lawan, stadion, atau kompetisi..." />
+      </div>
+
+      <!-- Schedule List -->
+      <div class="match-list" id="matchList"></div>
+
+      <footer class="footer-note">
+        Ketuk laga mendatang untuk menampilkannya di kartu widget atas. Mode <b>?mode=ringkas</b> bisa ditambahkan ke URL saat dipasang lewat AnyWidget.<br />
+        Logo klub resmi dari Google Sports. Data jadwal &amp; hasil per 20 Des 2026 (Google Sports Data, persib.co.id, detikJabar, Tribun Jabar, Republikbobotoh, Skor.id, ASEAN United FC). Kurs USD/SAR per 18 Des 2026 (23:58 UTC).
+      </footer>
+    </main>
+  </div>
+
+  <!-- Zoom Logo Modal -->
+  <div class="modal-backdrop" id="logoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModalBtn" type="button" aria-label="Tutup">&times;</button>
+      <div class="modal-logo" id="modalPersibLogo"></div>
+      <div class="modal-title" id="modalTitle">PERSIB BANDUNG</div>
+      <div class="modal-stars">★ ★ ★ ★ ★</div>
+      <div class="modal-desc">
+        Logo resmi <b>Persib Bandung</b> (5 bintang) sebagaimana tampil di Google Sports, dengan cadangan vektor otomatis bila perangkat sedang offline.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OFFICIAL GOOGLE SPORTS CLUB LOGOS (ssl.gstatic.com) + FALLBACK SVG
+    // =========================================================================
+    const PERSIB_GOOGLE_LOGO = "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/vz3sAUeQHGojebEtEtTFcg_500x500.png";
+
+    const CLUB_LOGOS = {
+      "Persib Bandung": PERSIB_GOOGLE_LOGO,
+      "Arema FC": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/gF6obPRsLgF7Oj3wEl7vtQ_500x500.png",
+      "Bhayangkara Presisi Lampung FC": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/MAE1GLu0Qav2UWNHY6VyQQ_500x500.png",
+      "Borneo FC": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/971nr7DeaQFsvjx3K-CIpA_500x500.png",
+      "BG Pathum United F.C.": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/X56XgwbfC0GxTBCW9o9Mbg_500x500.png",
+      "FC Seoul": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Xauxdqa9Blad6jBU2N0cxw_500x500.png",
+      "Melbourne Victory FC": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/crky5sIz27cbdJ0OnNo3XQ_500x500.png",
+      "Bali United": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/6jWWRbyJ1K3tu48xCP33Gg_500x500.png",
+      "Viettel FC": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/fn-O2zrDPGnWVwdulFs7sg_500x500.png",
+      "Persija Jakarta": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/zG89oHU9U0HCCF-zutao2Q_500x500.png",
+      "PSM Makassar": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/1-PbIEfjB_RIrtqlxGEK7w_500x500.png",
+      "Persijap Jepara": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/HCG4bdN8KtlIb4HrS5VGtA_500x500.png",
+      "Persik Kediri": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/jz2h8KmLrZz9pgMq36GPtw_500x500.png",
+      "Persita Tangerang": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/KS6m2kDLyw-alBwraSvPZA_500x500.png",
+      "PSS Sleman": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/O9oSqdIsDxMrh1sQAeJAMQ_500x500.png",
+      "Persebaya Surabaya": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/sknmRTJdv0tHxLHy-H1L8Q_500x500.png",
+      "Madura United": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/CNX6-D-GQreUaKK_8zdpnQ_500x500.png",
+      "Cong An Ha Noi FC": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/QuErRQm0uonT9Q21rRFEQw_500x500.png",
+      "Johor Darul Ta'zim": "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/SLBPddAoTsquft5rw23Yuw_500x500.png"
+    };
+
+    const CLUBS = {
+      "Arema FC": { abbr: "ARM", bg: "#102A6B", sec: "#C81E1E", acc: "#FACC15", txt: "#FFFFFF", style: "split" },
+      "Bhayangkara Presisi Lampung FC": { abbr: "BHY", bg: "#1E3A8A", sec: "#FACC15", acc: "#FFFFFF", txt: "#FFFFFF", style: "sash" },
+      "PSIM Yogyakarta": { abbr: "PSIM", bg: "#1E3A8A", sec: "#FFFFFF", acc: "#FACC15", txt: "#FFFFFF", style: "band" },
+      "Borneo FC": { abbr: "BFC", bg: "#C2410C", sec: "#111827", acc: "#FBBF24", txt: "#FFFFFF", style: "split" },
+      "Dewa United FC": { abbr: "DWU", bg: "#18181B", sec: "#D4AF37", acc: "#FDE047", txt: "#FDE047", style: "border" },
+      "Madura United": { abbr: "MDR", bg: "#B91C1C", sec: "#FFFFFF", acc: "#991B1B", txt: "#111827", style: "stripes" },
+      "Isenmulang Kalteng FC": { abbr: "ISN", bg: "#065F46", sec: "#D97706", acc: "#FDE68A", txt: "#FFFFFF", style: "sash" },
+      "Persijap Jepara": { abbr: "PJP", bg: "#DC2626", sec: "#FFFFFF", acc: "#FACC15", txt: "#FFFFFF", style: "band" },
+      "BG Pathum United F.C.": { abbr: "BGP", bg: "#0B3B8C", sec: "#FFFFFF", acc: "#38BDF8", txt: "#FFFFFF", style: "sash" },
+      "Java United FC": { abbr: "JVA", bg: "#0F172A", sec: "#0284C7", acc: "#7DD3FC", txt: "#FFFFFF", style: "split" },
+      "PKR Svay Rieng FC": { abbr: "SVR", bg: "#1D4ED8", sec: "#F59E0B", acc: "#FFFFFF", txt: "#FFFFFF", style: "band" },
+      "PSS Sleman": { abbr: "PSS", bg: "#14532D", sec: "#111827", acc: "#4ADE80", txt: "#FFFFFF", style: "split" },
+      "Cong An Ha Noi FC": { abbr: "CAH", bg: "#991B1B", sec: "#FACC15", acc: "#FFFFFF", txt: "#FEF08A", style: "border" },
+      "Bali United": { abbr: "BLI", bg: "#B91C1C", sec: "#111827", acc: "#FFFFFF", txt: "#FFFFFF", style: "split" },
+      "Persija Jakarta": { abbr: "PSJ", bg: "#EA580C", sec: "#B91C1C", acc: "#FDE047", txt: "#FFFFFF", style: "band" },
+      "Garudayaksa FC": { abbr: "GDY", bg: "#7F1D1D", sec: "#F59E0B", acc: "#FFFFFF", txt: "#FEF3C7", style: "sash" },
+      "PSM Makassar": { abbr: "PSM", bg: "#7C1D2E", sec: "#FACC15", acc: "#FFFFFF", txt: "#FFFFFF", style: "border" },
+      "Persebaya Surabaya": { abbr: "PBY", bg: "#15803D", sec: "#FACC15", acc: "#FFFFFF", txt: "#FFFFFF", style: "split" },
+      "Persik Kediri": { abbr: "PSIK", bg: "#5B21B6", sec: "#FACC15", acc: "#FFFFFF", txt: "#FFFFFF", style: "band" },
+      "Persita Tangerang": { abbr: "PSTA", bg: "#6D28D9", sec: "#FFFFFF", acc: "#C4B5FD", txt: "#FFFFFF", style: "sash" },
+      "Manila Digger F.C.": { abbr: "MND", bg: "#1F2937", sec: "#FACC15", acc: "#FFFFFF", txt: "#FDE047", style: "border" },
+      "FC Seoul": { abbr: "FCS", bg: "#B91C1C", sec: "#111827", acc: "#FBBF24", txt: "#FFFFFF", style: "stripes" },
+      "Viettel FC": { abbr: "VTL", bg: "#DC2626", sec: "#991B1B", acc: "#FDE047", txt: "#FEF08A", style: "border" },
+      "Melbourne Victory FC": { abbr: "MVF", bg: "#0F294D", sec: "#FFFFFF", acc: "#94A3B8", txt: "#FFFFFF", style: "sash" },
+      "Port FC": { abbr: "PRT", bg: "#1E3A8A", sec: "#DC2626", acc: "#FACC15", txt: "#FFFFFF", style: "stripes" },
+      "Shan United": { abbr: "SHN", bg: "#D97706", sec: "#1E3A8A", acc: "#FFFFFF", txt: "#FFFFFF", style: "band" },
+      "Lion City Sailors": { abbr: "LCS", bg: "#FFFFFF", sec: "#0F172A", acc: "#D97706", txt: "#0F172A", style: "border" },
+      "Johor Darul Ta'zim": { abbr: "JDT", bg: "#991B1B", sec: "#1E3A8A", acc: "#FACC15", txt: "#FFFFFF", style: "split" },
+      "Pemenang Tornado FC vs Java United": { abbr: "QF", bg: "#065F46", sec: "#111827", acc: "#6EE7B7", txt: "#FFFFFF", style: "border" }
+    };
+
+    function getFallbackSVG(name, uid = "o") {
+      if (name === "Persib Bandung") {
+        return `
+        <svg viewBox="0 0 120 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Persib Bandung 5 Bintang">
+          <g fill="#FACC15" stroke="#5C3B00" stroke-width="0.9">
+            <polygon transform="translate(22,27) scale(0.75) rotate(-14)" points="0,-10 2.9,-3.2 10,-2.6 4.7,2.1 6.2,9.2 0,5.5 -6.2,9.2 -4.7,2.1 -10,-2.6 -2.9,-3.2"/>
+            <polygon transform="translate(40,18) scale(0.84) rotate(-6)" points="0,-10 2.9,-3.2 10,-2.6 4.7,2.1 6.2,9.2 0,5.5 -6.2,9.2 -4.7,2.1 -10,-2.6 -2.9,-3.2"/>
+            <polygon transform="translate(60,13.5) scale(0.95)" points="0,-10 2.9,-3.2 10,-2.6 4.7,2.1 6.2,9.2 0,5.5 -6.2,9.2 -4.7,2.1 -10,-2.6 -2.9,-3.2"/>
+            <polygon transform="translate(80,18) scale(0.84) rotate(6)" points="0,-10 2.9,-3.2 10,-2.6 4.7,2.1 6.2,9.2 0,5.5 -6.2,9.2 -4.7,2.1 -10,-2.6 -2.9,-3.2"/>
+            <polygon transform="translate(98,27) scale(0.75) rotate(14)" points="0,-10 2.9,-3.2 10,-2.6 4.7,2.1 6.2,9.2 0,5.5 -6.2,9.2 -4.7,2.1 -10,-2.6 -2.9,-3.2"/>
+          </g>
+          <path d="M18 35 L102 35 L102 77 C102 103 81 120 60 129 C39 120 18 103 18 77 Z" fill="#EAB308" stroke="#09152B" stroke-width="2"/>
+          <path d="M22 38 L98 38 L98 76 C98 100 79 116 60 124 C41 116 22 100 22 76 Z" fill="#0B2E6F"/>
+          <rect x="22" y="38" width="76" height="18" fill="#0E3473"/>
+          <text x="60" y="51.5" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900" letter-spacing="1.4" font-family="Arial, sans-serif">PERSIB</text>
+          <text x="60" y="109" text-anchor="middle" fill="#FDE047" font-size="11" font-weight="800" font-family="Arial, sans-serif">1933</text>
+        </svg>`;
+      }
+
+      const c = CLUBS[name] || { abbr: name.slice(0, 3).toUpperCase(), bg: "#334155", sec: "#1E293B", acc: "#CBD5E1", txt: "#FFFFFF", style: "split" };
+      let pattern = "";
+      if (c.style === "split") {
+        pattern = `<rect x="50" y="10" width="46" height="90" fill="${c.sec}"/>`;
+      } else if (c.style === "sash") {
+        pattern = `<polygon points="8,84 82,8 96,22 22,98" fill="${c.sec}" opacity="0.92"/>`;
+      } else if (c.style === "band") {
+        pattern = `<rect x="10" y="39" width="80" height="26" fill="${c.sec}" opacity="0.92"/>`;
+      } else if (c.style === "stripes") {
+        pattern = `
+          <rect x="24" y="10" width="14" height="92" fill="${c.sec}" opacity="0.92"/>
+          <rect x="48" y="10" width="14" height="92" fill="${c.sec}" opacity="0.92"/>
+          <rect x="72" y="10" width="14" height="92" fill="${c.sec}" opacity="0.92"/>`;
+      } else {
+        pattern = `<circle cx="50" cy="52" r="24" fill="${c.sec}" opacity="0.22"/>`;
+      }
+
+      const fontSize = c.abbr.length >= 4 ? 17.5 : c.abbr.length === 2 ? 24 : 21;
+      const textFill = c.style === "band" && c.sec === "#FFFFFF" ? "#0F172A"
+                     : c.style === "stripes" && c.sec === "#FFFFFF" ? "#111827"
+                     : c.txt;
+      const plateFill = (c.style === "sash" || c.style === "stripes") ? "rgba(9,15,28,0.68)" : "transparent";
+
+      return `
+      <svg viewBox="0 0 100 108" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo ${name}">
+        <defs>
+          <clipPath id="oppClip_${uid}">
+            <path d="M12 12 L88 12 L88 58 C88 81 70 96 50 103 C30 96 12 81 12 58 Z"/>
+          </clipPath>
+        </defs>
+        <path d="M8 8 L92 8 L92 59 C92 84 72 100 50 107 C28 100 8 84 8 59 Z" fill="${c.acc}" stroke="#090D16" stroke-width="2"/>
+        <g clip-path="url(#oppClip_${uid})">
+          <rect x="10" y="10" width="80" height="95" fill="${c.bg}"/>
+          ${pattern}
+          <rect x="12" y="12" width="76" height="8" fill="${c.acc}" opacity="0.88"/>
+          ${plateFill !== "transparent" ? `<rect x="16" y="40" width="68" height="24" rx="5" fill="${plateFill}"/>` : ""}
+          <text x="50" y="59" text-anchor="middle" fill="${textFill}" font-size="${fontSize}" font-weight="900" letter-spacing="0.8" font-family="Arial, sans-serif">${c.abbr}</text>
+        </g>
+      </svg>`;
+    }
+
+    function renderClubLogo(el, name, uid) {
+      const url = CLUB_LOGOS[name];
+      if (!url) {
+        el.innerHTML = getFallbackSVG(name, uid);
+        return;
+      }
+      el.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = "Logo " + name;
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      img.onerror = function() {
+        el.innerHTML = getFallbackSVG(name, uid);
+      };
+      el.appendChild(img);
+    }
+
+    // =========================================================================
+    // 2. WEATHER/TIME ICONS (SUN & MOON)
+    // =========================================================================
+    const SUN_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="#FFF2B2"><circle cx="12" cy="12" r="4.8"/><g stroke="#FFF2B2" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2.2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.8" y2="12"/><line x1="5.1" y1="5.1" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="18.9" y2="18.9"/><line x1="18.9" y1="5.1" x2="16.9" y2="7.1"/><line x1="7.1" y1="16.9" x2="5.1" y2="18.9"/></g></svg>`;
+    const MOON_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="#F8FAFC"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>`;
+
+    // =========================================================================
+    // 3. VERIFIED 2026/2027 PERSIB BANDUNG SCHEDULE & RESULTS (AS OF 20 DES 2026)
+    // =========================================================================
+    const UPCOMING = [
+      { id: "u1", iso: "2026-12-20T15:30:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 15", opp: "Arema FC", ha: "Away", venue: "Stadion Kanjuruhan, Malang", note: "Dimajukan ke 15:30 WIB · Live Indosiar" },
+      { id: "u2", iso: "2026-12-23T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 16", opp: "Bhayangkara Presisi Lampung FC", ha: "Home", venue: "Stadion GBLA, Bandung" },
+      { id: "u3", iso: "2026-12-27T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 17", opp: "PSIM Yogyakarta", ha: "Home", venue: "Stadion GBLA, Bandung" },
+      { id: "u4", iso: "2027-01-14T15:30:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Laga Tunda", opp: "Borneo FC", ha: "Home", venue: "Stadion GBLA, Bandung" },
+      { id: "u5", iso: "2027-01-18T15:30:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 18", opp: "Dewa United FC", ha: "Away", venue: "Banten International Stadium" },
+      { id: "u6", iso: "2027-01-23T15:30:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 19", opp: "Madura United", ha: "Home", venue: "Stadion GBLA, Bandung" },
+      { id: "u7", iso: "2027-01-26T19:00:00+07:00", tba: true, dateLabel: "26–27 Jan 2027", timeLabel: "Jam TBA", comp: "I.League Cup", cat: "cup", badge: "cup", round: "Perempat Final", opp: "Pemenang Tornado FC vs Java United", ha: "Away", venue: "Menunggu pemenang 12 Besar (12–13 Jan)", note: "Persib langsung lolos ke Perempat Final" },
+      { id: "u8", iso: "2027-01-30T15:30:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 20", opp: "Isenmulang Kalteng FC", ha: "Away", venue: "Stadion Tuah Pahoe, Palangka Raya" },
+      { id: "u9", iso: "2027-02-03T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 21", opp: "Persijap Jepara", ha: "Home", venue: "Stadion GBLA, Bandung" },
+      { id: "u10", iso: "2027-02-11T19:15:00+07:00", comp: "ACL Two", cat: "asia", badge: "acl", round: "16 Besar · Leg 1", opp: "BG Pathum United F.C.", ha: "Away", venue: "True BG Stadium, Bueng Yitho, Thailand" },
+      { id: "u11", iso: "2027-02-18T20:45:00+07:00", comp: "ACL Two", cat: "asia", badge: "acl", round: "16 Besar · Leg 2", opp: "BG Pathum United F.C.", ha: "Home", venue: "Stadion GBLA, Bandung" },
+      { id: "u12", iso: "2027-02-21T20:30:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 22", opp: "Java United FC", ha: "Home", venue: "Stadion GBLA, Bandung" },
+      { id: "u13", iso: "2027-02-25T19:00:00+07:00", comp: "Shopee Cup", cat: "asia", badge: "acc", round: "Grup B · MD 5", opp: "PKR Svay Rieng FC", ha: "Away", venue: "Morodok Techo National Stadium, Kamboja" },
+      { id: "u14", iso: "2027-02-28T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 23", opp: "PSS Sleman", ha: "Away", venue: "Stadion Maguwoharjo, Sleman" },
+      { id: "u15", iso: "2027-03-04T19:00:00+07:00", tba: true, dateLabel: "Kam, 4 Mar 2027", timeLabel: "Jam TBA", comp: "Shopee Cup", cat: "asia", badge: "acc", round: "Grup B · MD 6", opp: "Cong An Ha Noi FC", ha: "Home", venue: "Stadion GBLA, Bandung" },
+      { id: "u16", iso: "2027-03-21T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 25", opp: "Arema FC", ha: "Home", venue: "Stadion GBLA, Bandung" },
+      { id: "u17", iso: "2027-04-03T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 24", opp: "PSIM Yogyakarta", ha: "Away", venue: "Stadion Sultan Agung, Bantul", note: "Tanggal bentrok sementara (cek ulang operator)" },
+      { id: "u18", iso: "2027-04-03T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 26", opp: "Bali United", ha: "Away", venue: "Stadion Kapten I Wayan Dipta, Gianyar", note: "Tanggal bentrok sementara (cek ulang operator)" },
+      { id: "u19", iso: "2027-04-11T15:30:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 27", opp: "Persija Jakarta", ha: "Home", venue: "Stadion GBLA, Bandung" },
+      { id: "u20", iso: "2027-04-18T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 28", opp: "Borneo FC", ha: "Away", venue: "Stadion Segiri, Samarinda" },
+      { id: "u21", iso: "2027-04-24T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 29", opp: "Garudayaksa FC", ha: "Home", venue: "Stadion GBLA, Bandung" },
+      { id: "u22", iso: "2027-05-03T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 30", opp: "PSM Makassar", ha: "Away", venue: "Stadion Gelora BJ Habibie, Parepare" },
+      { id: "u23", iso: "2027-05-08T15:30:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 31", opp: "Persebaya Surabaya", ha: "Home", venue: "Stadion GBLA, Bandung" },
+      { id: "u24", iso: "2027-05-12T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 32", opp: "Persik Kediri", ha: "Away", venue: "Stadion Brawijaya, Kediri" },
+      { id: "u25", iso: "2027-05-23T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 33", opp: "Bhayangkara Presisi Lampung FC", ha: "Away", venue: "Stadion PKOR Sumpah Pemuda, Lampung" },
+      { id: "u26", iso: "2027-06-05T19:00:00+07:00", tba: true, dateLabel: "TBA (Juni 2027)", timeLabel: "Jam TBA", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 34", opp: "Persita Tangerang", ha: "Home", venue: "Stadion GBLA, Bandung", note: "Jadwal resmi pekan penutup belum diumumkan" }
+    ];
+
+    const RESULTS = [
+      { id: "r24", iso: "2026-12-17T19:00:00+07:00", comp: "Shopee Cup", cat: "asia", badge: "acc", round: "Grup B · MD 4", opp: "Johor Darul Ta'zim", ha: "Home", venue: "Stadion GBLA, Bandung", score: "0 – 0", res: "D" },
+      { id: "r23", iso: "2026-12-14T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 14", opp: "PSS Sleman", ha: "Home", venue: "Stadion GBLA, Bandung", score: "4 – 2", res: "W" },
+      { id: "r22", iso: "2026-12-10T19:00:00+07:00", comp: "Shopee Cup", cat: "asia", badge: "acc", round: "Grup B · MD 3", opp: "Lion City Sailors", ha: "Away", venue: "Singapura (Tandang)", score: "0 – 3", res: "L" },
+      { id: "r21", iso: "2026-12-06T15:30:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 12", opp: "Persebaya Surabaya", ha: "Away", venue: "Surabaya (Tandang)", score: "3 – 1", res: "W" },
+      { id: "r20", iso: "2026-12-02T17:00:00+07:00", comp: "ACL Two", cat: "asia", badge: "acl", round: "Grup E · MD 6", opp: "Viettel FC", ha: "Away", venue: "Hang Day Stadium, Hanoi", score: "1 – 0", res: "W" },
+      { id: "r19", iso: "2026-11-29T15:30:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 11", opp: "Persita Tangerang", ha: "Away", venue: "Tangerang (Tandang)", score: "1 – 2", res: "L" },
+      { id: "r18", iso: "2026-11-25T19:15:00+07:00", comp: "ACL Two", cat: "asia", badge: "acl", round: "Grup E · MD 5", opp: "FC Seoul", ha: "Home", venue: "Stadion GBLA, Bandung", score: "3 – 1", res: "W" },
+      { id: "r17", iso: "2026-11-22T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 10", opp: "Bali United", ha: "Home", venue: "Bandung (Kandang)", score: "2 – 1", res: "W" },
+      { id: "r16", iso: "2026-11-19T19:00:00+07:00", comp: "Shopee Cup", cat: "asia", badge: "acc", round: "Grup B · MD 2", opp: "Shan United", ha: "Home", venue: "Stadion GBLA, Bandung", score: "6 – 0", res: "W" },
+      { id: "r15", iso: "2026-11-08T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 9", opp: "Java United FC", ha: "Away", venue: "Tandang", score: "1 – 2", res: "L" },
+      { id: "r14", iso: "2026-11-04T14:45:00+07:00", comp: "ACL Two", cat: "asia", badge: "acl", round: "Grup E · MD 4", opp: "Melbourne Victory FC", ha: "Away", venue: "AAMI Park, Melbourne", score: "2 – 1", res: "W" },
+      { id: "r13", iso: "2026-11-01T15:30:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 8", opp: "Isenmulang Kalteng FC", ha: "Home", venue: "Stadion Si Jalak Harupat", score: "4 – 0", res: "W" },
+      { id: "r12", iso: "2026-10-28T19:15:00+07:00", comp: "ACL Two", cat: "asia", badge: "acl", round: "Grup E · MD 3", opp: "Melbourne Victory FC", ha: "Home", venue: "Stadion Si Jalak Harupat", score: "2 – 0", res: "W" },
+      { id: "r11", iso: "2026-10-25T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 7", opp: "Garudayaksa FC", ha: "Away", venue: "Tandang", score: "2 – 1", res: "W" },
+      { id: "r10", iso: "2026-10-22T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 6", opp: "Madura United", ha: "Away", venue: "Tandang", score: "0 – 1", res: "L" },
+      { id: "r9", iso: "2026-10-18T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 5", opp: "Persik Kediri", ha: "Home", venue: "Bandung (Kandang)", score: "1 – 0", res: "W" },
+      { id: "r8", iso: "2026-10-14T19:15:00+07:00", comp: "ACL Two", cat: "asia", badge: "acl", round: "Grup E · MD 2", opp: "Viettel FC", ha: "Home", venue: "Stadion Si Jalak Harupat", score: "1 – 0", res: "W" },
+      { id: "r7", iso: "2026-10-11T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 4", opp: "Dewa United FC", ha: "Home", venue: "Bandung (Kandang)", score: "2 – 2", res: "D" },
+      { id: "r6", iso: "2026-10-08T19:00:00+07:00", comp: "Shopee Cup", cat: "asia", badge: "acc", round: "Grup B · MD 1", opp: "Port FC", ha: "Away", venue: "Thammasat Stadium, Thailand", score: "3 – 1", res: "W" },
+      { id: "r5", iso: "2026-09-20T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 3", opp: "Persijap Jepara", ha: "Away", venue: "Tandang", score: "2 – 1", res: "W" },
+      { id: "r4", iso: "2026-09-16T17:00:00+07:00", comp: "ACL Two", cat: "asia", badge: "acl", round: "Grup E · MD 1", opp: "FC Seoul", ha: "Away", venue: "Seoul World Cup Stadium, Korea Selatan", score: "1 – 0", res: "W" },
+      { id: "r3", iso: "2026-09-12T15:30:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 2", opp: "Persija Jakarta", ha: "Away", venue: "Tandang", score: "1 – 2", res: "L" },
+      { id: "r2", iso: "2026-09-06T19:00:00+07:00", comp: "Super League", cat: "liga", badge: "liga", round: "Pekan 1", opp: "PSM Makassar", ha: "Home", venue: "Bandung (Kandang)", score: "3 – 1", res: "W" },
+      { id: "r1", iso: "2026-08-31T19:00:00+07:00", comp: "ACL Two", cat: "asia", badge: "acl", round: "Play-off", opp: "Manila Digger F.C.", ha: "Home", venue: "Stadion Si Jalak Harupat", score: "1 – 0", res: "W" }
+    ];
+
+    // =========================================================================
+    // 4. STATE & HELPERS
+    // =========================================================================
+    let activeTab = "upcoming";
+    let showMakkah = true;
+    let isCompact = false;
+    let selectedMatchId = null;
+
+    try {
+      const savedMakkah = localStorage.getItem("persib_show_makkah");
+      if (savedMakkah === "0") showMakkah = false;
+    } catch (e) {}
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "ringkas" || params.get("mode") === "compact") {
+      isCompact = true;
+    }
+
+    const fmtWIBDay = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", weekday: "short" });
+    const fmtWIBDate = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", weekday: "short", day: "numeric", month: "short" });
+    const fmtWIBDateShort = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric" });
+    const fmtWIBMonth = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", month: "long", year: "numeric" });
+    const fmtWIBClock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false });
+    const fmtKSAClock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", hour12: false });
+    const fmtWIBHour = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", hour12: false });
+    const fmtKSAHour = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", hour12: false });
+
+    function getDefaultNextMatch() {
+      const now = Date.now();
+      const LIVE_WINDOW_MS = 120 * 60 * 1000;
+      const candidate = UPCOMING.find(m => new Date(m.iso).getTime() + LIVE_WINDOW_MS > now);
+      return candidate || UPCOMING[0];
+    }
+
+    function getActiveHeroMatch() {
+      if (selectedMatchId) {
+        const found = UPCOMING.find(m => m.id === selectedMatchId);
+        if (found) return found;
+      }
+      return getDefaultNextMatch();
+    }
+
+    function shortenName(name) {
+      return name
+        .replace("Bhayangkara Presisi Lampung FC", "Bhayangkara FC")
+        .replace("BG Pathum United F.C.", "BG Pathum Utd")
+        .replace("Pemenang Tornado FC vs Java United", "Tornado / Java Utd")
+        .replace("Isenmulang Kalteng FC", "Isenmulang")
+        .replace("Persebaya Surabaya", "Persebaya")
+        .replace("Melbourne Victory FC", "Melbourne Victory")
+        .replace("PKR Svay Rieng FC", "PKR Svay Rieng")
+        .replace("Cong An Ha Noi FC", "Cong An Ha Noi");
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      document.getElementById("jakartaTime").textContent = fmtWIBClock.format(now);
+      document.getElementById("makkahTime").textContent = fmtKSAClock.format(now);
+
+      const jH = parseInt(fmtWIBHour.format(now), 10);
+      const mH = parseInt(fmtKSAHour.format(now), 10);
+      document.getElementById("jakartaIcon").innerHTML = (jH >= 6 && jH < 18) ? SUN_SVG : MOON_SVG;
+      document.getElementById("makkahIcon").innerHTML = (mH >= 6 && mH < 18) ? SUN_SVG : MOON_SVG;
+    }
+
+    function formatCountdown(match) {
+      if (match.tba) return { text: "Jadwal jam menyusul", live: false };
+      const now = Date.now();
+      const target = new Date(match.iso).getTime();
+      const diff = target - now;
+
+      if (diff <= 0 && diff > -115 * 60 * 1000) {
+        return { text: "LIVE SEKARANG", live: true };
+      }
+      if (diff <= -115 * 60 * 1000) {
+        return { text: "Pertandingan selesai", live: false };
+      }
+
+      const totalSec = Math.floor(diff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      if (days >= 1) return { text: `${days} hari ${hrs} jam lagi`, live: false };
+      if (hrs >= 1) return { text: `${hrs} j ${mins} mnt ${String(secs).padStart(2, "0")} dtk`, live: false };
+      return { text: `${mins} mnt ${String(secs).padStart(2, "0")} dtk lagi`, live: false };
+    }
+
+    function renderHero() {
+      const m = getActiveHeroMatch();
+      const defaultNext = getDefaultNextMatch();
+      const isCustom = selectedMatchId && m.id !== defaultNext.id;
+
+      renderClubLogo(document.getElementById("heroPersibLogo"), "Persib Bandung", "hero_persib");
+      renderClubLogo(document.getElementById("heroOppLogo"), m.opp, "hero_" + m.id);
+      document.getElementById("heroCompMeta").textContent = `${m.comp} · ${m.ha}`;
+      document.getElementById("heroVs").textContent = `vs ${shortenName(m.opp)}`;
+
+      if (m.tba) {
+        document.getElementById("heroTime").textContent = `${m.dateLabel} · TBA`;
+      } else {
+        const d = new Date(m.iso);
+        const dayStr = fmtWIBDay.format(d).replace(".", "");
+        const dateDiffDays = (d.getTime() - Date.now()) / 86400000;
+        const timeStr = dateDiffDays > 6.5
+          ? `${fmtWIBDate.format(d)} · ${fmtWIBClock.format(d)} WIB`
+          : `${dayStr} ${fmtWIBClock.format(d)} WIB`;
+        document.getElementById("heroTime").textContent = timeStr;
+      }
+
+      document.getElementById("heroVenue").textContent = m.venue;
+      document.getElementById("resetMatchBtn").style.display = isCustom ? "inline-flex" : "none";
+      updateHeroCountdown();
+    }
+
+    function updateHeroCountdown() {
+      const m = getActiveHeroMatch();
+      const cd = formatCountdown(m);
+      const el = document.getElementById("heroCountdown");
+      if (cd.live) {
+        el.className = "countdown-line live";
+        el.innerHTML = `<span class="live-dot"></span><span>${cd.text}</span>`;
+      } else {
+        el.className = "countdown-line";
+        el.textContent = cd.text;
+      }
+    }
+
+    function renderCounts() {
+      document.getElementById("cnt-upcoming").textContent = `(${UPCOMING.length})`;
+      document.getElementById("cnt-liga").textContent = `(${UPCOMING.filter(m => m.cat === "liga").length})`;
+      document.getElementById("cnt-asia").textContent = `(${UPCOMING.filter(m => m.cat === "asia").length})`;
+      document.getElementById("cnt-cup").textContent = `(${UPCOMING.filter(m => m.cat === "cup").length})`;
+      document.getElementById("cnt-hasil").textContent = `(${RESULTS.length})`;
+    }
+
+    function renderList() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const container = document.getElementById("matchList");
+      const activeHero = getActiveHeroMatch();
+
+      let items = [];
+      const isResultTab = activeTab === "hasil";
+      if (isResultTab) {
+        items = RESULTS;
+      } else if (activeTab === "upcoming") {
+        items = UPCOMING;
+      } else {
+        items = UPCOMING.filter(m => m.cat === activeTab);
+      }
+
+      if (q) {
+        items = items.filter(m =>
+          m.opp.toLowerCase().includes(q) ||
+          m.comp.toLowerCase().includes(q) ||
+          m.venue.toLowerCase().includes(q) ||
+          m.round.toLowerCase().includes(q) ||
+          (m.note && m.note.toLowerCase().includes(q))
+        );
+      }
+
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-state">Tidak ada pertandingan yang cocok dengan pencarian "<b>${q.replace(/</g, "&lt;")}</b>".</div>`;
+        return;
+      }
+
+      let html = "";
+      let lastMonth = "";
+
+      items.forEach((m, idx) => {
+        const d = new Date(m.iso);
+        const monthLabel = fmtWIBMonth.format(d);
+        if (monthLabel !== lastMonth) {
+          html += `<div class="month-header">${monthLabel}</div>`;
+          lastMonth = monthLabel;
+        }
+
+        const isSel = !isResultTab && activeHero.id === m.id;
+        const dateText = m.tba ? m.dateLabel : (isResultTab ? fmtWIBDateShort.format(d) : fmtWIBDate.format(d));
+        const timeText = m.tba ? m.timeLabel : `${fmtWIBClock.format(d)} WIB`;
+        const ksaText = (!m.tba && showMakkah) ? `${fmtKSAClock.format(d)} AST` : "";
+
+        const rightCol = isResultTab
+          ? `<div class="row-right">
+               <div class="score-pill ${m.res}"><span>${m.score}</span></div>
+               <div class="row-time">${dateText}</div>
+             </div>`
+          : `<div class="row-right">
+               <div class="row-date">${dateText}</div>
+               <div class="row-time">${timeText}</div>
+               ${ksaText ? `<div class="row-time-ksa">${ksaText}</div>` : ""}
+             </div>`;
+
+        html += `
+        <article class="match-row ${isResultTab ? "" : "selectable"} ${isSel ? "selected" : ""}" data-id="${m.id}" ${isResultTab ? "" : 'role="button" tabindex="0"'}>
+          <div class="row-crest" data-opp-idx="${idx}"></div>
+          <div class="row-body">
+            <div class="row-top">
+              <span class="badge ${m.badge}">${m.comp}</span>
+              <span class="badge ha">${m.ha === "Home" ? "Kandang" : "Tandang"}</span>
+              <span class="badge round">${m.round}</span>
+            </div>
+            <div class="row-title">${m.ha === "Home" ? "Persib vs " + m.opp : m.opp + " vs Persib"}</div>
+            <div class="row-sub">${m.venue}</div>
+            ${m.note ? `<div class="row-note">• ${m.note}</div>` : ""}
+          </div>
+          ${rightCol}
+        </article>`;
+      });
+
+      container.innerHTML = html;
+
+      // Populate club crests (official Google Sports PNG with SVG fallback)
+      container.querySelectorAll(".row-crest").forEach(slot => {
+        const idx = parseInt(slot.dataset.oppIdx, 10);
+        const m = items[idx];
+        if (m) renderClubLogo(slot, m.opp, "r_" + idx + "_" + m.id);
+      });
+
+      if (!isResultTab) {
+        container.querySelectorAll(".match-row.selectable").forEach(el => {
+          const selectHandler = () => {
+            selectedMatchId = el.dataset.id;
+            renderHero();
+            renderList();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          };
+          el.addEventListener("click", selectHandler);
+          el.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectHandler();
+            }
+          });
+        });
+      }
+    }
+
+    function applyLayoutMode() {
+      const panel = document.getElementById("schedulePanel");
+      const btnRingkas = document.getElementById("btnRingkas");
+      const btnSemua = document.getElementById("btnSemua");
+      const hint = document.getElementById("compactHint");
+      const controlsBar = document.getElementById("controlsBar");
+      const subbar = document.getElementById("widgetSubbar");
+
+      if (isCompact) {
+        document.body.classList.add("compact-only");
+        panel.classList.add("hidden");
+        btnRingkas.classList.add("active");
+        btnSemua.classList.remove("active");
+        hint.style.display = "block";
+        controlsBar.style.display = params.get("mode") === "ringkas" || params.get("mode") === "compact" ? "none" : "flex";
+        subbar.style.display = "none";
+      } else {
+        document.body.classList.remove("compact-only");
+        panel.classList.remove("hidden");
+        btnRingkas.classList.remove("active");
+        btnSemua.classList.add("active");
+        hint.style.display = "none";
+        controlsBar.style.display = "flex";
+        subbar.style.display = "flex";
+      }
+    }
+
+    function applyMakkahToggle() {
+      const makkahCard = document.getElementById("makkahCard");
+      const clocksRow = document.getElementById("clocksRow");
+      const btnMakkah = document.getElementById("btnMakkah");
+
+      if (showMakkah) {
+        makkahCard.style.display = "block";
+        clocksRow.classList.remove("single");
+        btnMakkah.classList.add("active");
+      } else {
+        makkahCard.style.display = "none";
+        clocksRow.classList.add("single");
+        btnMakkah.classList.remove("active");
+      }
+    }
+
+    // Modal handlers
+    const modal = document.getElementById("logoModal");
+    function openModal() {
+      renderClubLogo(document.getElementById("modalPersibLogo"), "Persib Bandung", "modal_persib");
+      modal.classList.add("open");
+    }
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+
+    // Wire events
+    document.getElementById("btnRingkas").addEventListener("click", () => { isCompact = true; applyLayoutMode(); });
+    document.getElementById("btnSemua").addEventListener("click", () => { isCompact = false; applyLayoutMode(); });
+    document.getElementById("expandFromCompact").addEventListener("click", () => {
+      isCompact = false;
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, "", window.location.pathname);
+      }
+      document.getElementById("controlsBar").style.display = "flex";
+      applyLayoutMode();
+    });
+
+    document.getElementById("btnMakkah").addEventListener("click", () => {
+      showMakkah = !showMakkah;
+      try { localStorage.setItem("persib_show_makkah", showMakkah ? "1" : "0"); } catch (e) {}
+      applyMakkahToggle();
+      renderList();
+    });
+
+    document.getElementById("btnZoomLogo").addEventListener("click", openModal);
+    document.getElementById("heroPersibBtn").addEventListener("click", openModal);
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+    document.getElementById("resetMatchBtn").addEventListener("click", () => {
+      selectedMatchId = null;
+      renderHero();
+      renderList();
+    });
+
+    document.getElementById("filterTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTab = btn.dataset.tab;
+      renderList();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderList);
+
+    // Init
+    applyMakkahToggle();
+    applyLayoutMode();
+    updateClocks();
+    renderCounts();
+    renderHero();
+    renderList();
+
+    setInterval(() => {
+      updateClocks();
+      updateHeroCountdown();
+    }, 1000);
+  </script>
+</body>
+</html>
